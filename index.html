@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: rgba(0,0,0,0.08);
+    --border-med: rgba(0,0,0,0.14);
+    --text-primary: #1A1814;
+    --text-secondary: #6B6560;
+    --text-muted: #A09890;
+    --faith: #8B7355;
+    --faith-bg: #F5F0E8;
+    --faith-border: #D4C4A8;
+    --health: #4A7C59;
+    --health-bg: #EBF3EE;
+    --health-border: #A8CDB5;
+    --father: #5C7A9E;
+    --father-bg: #EBF0F7;
+    --father-border: #A8BDD4;
+    --husband: #9E5C7A;
+    --husband-bg: #F7EBF3;
+    --husband-border: #D4A8C0;
+    --accent: #C17B3F;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 32px 32px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-left h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .header-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.6;
+    flex-shrink: 0;
+  }
+  .header-date strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* WEIGHT BANNER */
+  .weight-banner {
+    margin: 20px 32px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .weight-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .weight-track {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .weight-val {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .weight-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .weight-bar-fill {
+    height: 100%;
+    background: var(--health);
+    border-radius: 99px;
+    transition: width 0.6s ease;
+  }
+  .weight-goal {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .weight-lost {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--health);
+    white-space: nowrap;
+  }
+  .weight-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .weight-input-wrap input {
+    width: 64px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text-primary);
+    text-align: center;
+  }
+  .weight-input-wrap input:focus { outline: 2px solid var(--health); outline-offset: 1px; }
+  .weight-input-wrap button {
+    padding: 5px 10px;
+    border: 1px solid var(--health);
+    border-radius: var(--radius-sm);
+    background: var(--health-bg);
+    color: var(--health);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .weight-input-wrap button:hover { background: var(--health); color: white; }
+
+  /* MAIN GRID */
+  .main {
+    padding: 20px 32px 40px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* SECTIONS */
+  .sections { display: flex; flex-direction: column; gap: 16px; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header:hover { background: var(--bg); }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+  .section-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .section-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-progress {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .chevron {
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .section.collapsed .chevron { transform: rotate(-90deg); }
+  .section-body { padding: 4px 0 8px; }
+  .section.collapsed .section-body { display: none; }
+
+  /* HABITS */
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .habit-row:hover { background: var(--bg); }
+  .habit-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-med);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .habit-check.done {
+    border-color: currentColor;
+    background: currentColor;
+  }
+  .habit-check.done::after {
+    content: '';
+    width: 5px;
+    height: 9px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+  }
+  .habit-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+  .habit-row.done .habit-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  .habit-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .habit-link {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .habit-link:hover { border-color: var(--border-med); color: var(--text-secondary); }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 18px;
+  }
+
+  .habit-sublabel {
+    padding: 8px 18px 2px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .sidebar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .sidebar-card-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* WEEKLY VIEW */
+  .week-grid {
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .week-day-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .week-day-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .week-day-num.today {
+    background: var(--text-primary);
+    color: white;
+  }
+  .week-dots {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 8px;
+  }
+  .week-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  /* STREAK */
+  .streak-row {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .streak-row:last-child { border-bottom: none; }
+  .streak-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .streak-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .streak-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .streak-unit {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* QUICK LINKS */
+  .links-grid {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .link-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .link-btn:hover { border-color: var(--border-med); background: var(--surface2); }
+  .link-icon { font-size: 16px; }
+
+  /* VERSE CARD */
+  .verse-card {
+    padding: 14px 16px;
+  }
+  .verse-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--text-primary);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .verse-ref {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .verse-input-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .verse-input-row input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text-primary);
+  }
+  .verse-input-row input:focus { outline: 2px solid var(--faith); outline-offset: 1px; }
+  .verse-input-row button {
+    padding: 6px 10px;
+    border: 1px solid var(--faith);
+    border-radius: var(--radius-sm);
+    background: var(--faith-bg);
+    color: var(--faith);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .verse-input-row button:hover { background: var(--faith); color: white; }
+
+  /* NOTES */
+  .notes-area {
+    padding: 12px 16px;
+  }
+  .notes-area textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text-primary);
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .notes-area textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .notes-area textarea::placeholder { color: var(--text-muted); }
+
+  /* SECTION COLORS */
+  .faith .section-dot { background: var(--faith); }
+  .faith .habit-check.done { color: var(--faith); }
+  .faith .habit-tag { background: var(--faith-bg); color: var(--faith); border: 1px solid var(--faith-border); }
+
+  .health .section-dot { background: var(--health); }
+  .health .habit-check.done { color: var(--health); }
+  .health .habit-tag { background: var(--health-bg); color: var(--health); border: 1px solid var(--health-border); }
+
+  .father .section-dot { background: var(--father); }
+  .father .habit-check.done { color: var(--father); }
+  .father .habit-tag { background: var(--father-bg); color: var(--father); border: 1px solid var(--father-border); }
+
+  .husband .section-dot { background: var(--husband); }
+  .husband .habit-check.done { color: var(--husband); }
+  .husband .habit-tag { background: var(--husband-bg); color: var(--husband); border: 1px solid var(--husband-border); }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .header { padding: 20px 16px 0; }
+    .weight-banner { margin: 16px 16px 0; flex-wrap: wrap; }
+    .main { padding: 16px 16px 32px; grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  /* ANIMATIONS */
+  .section { animation: fadeUp 0.3s ease both; }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Life HQ</h1>
+    <p>Faith - Health - Fatherhood - Marriage</p>
+  </div>
+  <div class="header-date">
+    <strong id="today-date"></strong>
+    <span id="today-day"></span>
+  </div>
+</div>
+
+<!-- WEIGHT BANNER -->
+<div class="weight-banner">
+  <span class="weight-label">Weight goal</span>
+  <div class="weight-track">
+    <span class="weight-val" id="current-weight-display">225 lbs</span>
+    <div class="weight-bar-wrap">
+      <div class="weight-bar-fill" id="weight-bar" style="width: 0%"></div>
+    </div>
+    <span class="weight-goal">Goal: 200 lbs</span>
+  </div>
+  <span class="weight-lost" id="weight-lost">0 lbs lost</span>
+  <div class="weight-input-wrap">
+    <input type="number" id="weight-input" placeholder="225" min="150" max="300" step="0.1">
+    <button onclick="updateWeight()">Log</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sections">
+
+    <!-- FAITH -->
+    <div class="section faith" id="sec-faith">
+      <div class="section-header" onclick="toggleSection('faith')">
+        <div class="section-title">
+          <div class="section-dot"></div>
+          Faith
+        </div>
+        <div class="section-meta">
+          <span class="section-progress" id="prog-faith">0 / 4 today</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="habit-sublabel">Daily</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Dinner prayer with the boys</span>
+          <span class="habit-tag">nightly</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Bedtime blessing - hand on shoulder, speak over each boy</span>
+          <span class="habit-tag">nightly</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">M / W / F - car ride home from pickleball</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Monday - YouVersion "Men of the Bible" audio plan</span>
+          <a class="habit-link" href="https://www.youversion.com" target="_blank">YouVersion ↗</a>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Wednesday - The Bible Recap podcast</span>
+          <span class="habit-tag">podcast</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Friday - pray out loud for each boy by name</span>
+          <span class="habit-tag">prayer</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Weekly - Sunday night</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Pick one verse with the boys - put it on the fridge</span>
+          <span class="habit-tag">family</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Monthly</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'faith')">
+          <div class="habit-check"></div>
+          <span class="habit-text">1-on-1 dad date with one boy - faith conversation</span>
+          <span class="habit-tag">monthly</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEALTH -->
+    <div class="section health" id="sec-health">
+      <div class="section-header" onclick="toggleSection('health')">
+        <div class="section-title">
+          <div class="section-dot"></div>
+          Health
+        </div>
+        <div class="section-meta">
+          <span class="section-progress" id="prog-health">0 / 5 today</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="habit-sublabel">Daily non-negotiables</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Kitchen closes at 8pm - no food after</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Protein first at every meal</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">10 min evening stretch after boys are down - no phone</span>
+          <span class="habit-tag">nightly</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">M / W / F</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Pickleball</span>
+          <span class="habit-tag">cardio</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Tue / Thu - home gym (25-30 min)</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Cable row 3x10 - Dumbbell press 3x10 - Goblet squat 3x10</span>
+          <span class="habit-tag">strength</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Weekend</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">20-30 min family walk with the boys</span>
+          <span class="habit-tag">family</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Sleep</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'health')">
+          <div class="habit-check"></div>
+          <span class="habit-text">No phone in bed - phone on shelf or charger outside room</span>
+          <span class="habit-tag">sleep</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FATHERHOOD -->
+    <div class="section father" id="sec-father">
+      <div class="section-header" onclick="toggleSection('father')">
+        <div class="section-title">
+          <div class="section-dot"></div>
+          Fatherhood
+        </div>
+        <div class="section-meta">
+          <span class="section-progress" id="prog-father">0 / 4 today</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="habit-sublabel">Daily</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'father')">
+          <div class="habit-check"></div>
+          <span class="habit-text">One dinner table question - rotate who answers first</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'father')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Catch one boy doing something right - say something specific out loud</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'father')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Phone down from laptop close until boys are in bed</span>
+          <span class="habit-tag">presence</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Weekend edit window</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'father')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Mittzflix edits: 7-9am Sat + Sun only - laptop closes at 9</span>
+          <span class="habit-tag">boundary</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Monthly</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'father')">
+          <div class="habit-check"></div>
+          <span class="habit-text">1-on-1 dad date - rotate all 3 boys - let him pick the activity</span>
+          <span class="habit-tag">monthly</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Family identity - say it regularly</div>
+        <div class="habit-row" style="cursor:default;">
+          <div style="width:18px; flex-shrink:0;"></div>
+          <span class="habit-text" style="font-style:italic; color: var(--text-secondary);">"Mittz men work hard, tell the truth, and look out for each other."</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARRIAGE -->
+    <div class="section husband" id="sec-husband">
+      <div class="section-header" onclick="toggleSection('husband')">
+        <div class="section-title">
+          <div class="section-dot"></div>
+          Marriage
+        </div>
+        <div class="section-meta">
+          <span class="section-progress" id="prog-husband">0 / 3 today</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="habit-sublabel">Daily</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'husband')">
+          <div class="habit-check"></div>
+          <span class="habit-text">15 min after boys are down - no phones, actually talk</span>
+          <span class="habit-tag">nightly</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'husband')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Say one specific thing you noticed about her today</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="habit-row" onclick="toggleHabit(this, 'husband')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Own your one house task - fully, no reminders needed</span>
+          <span class="habit-tag">daily</span>
+        </div>
+        <div class="section-divider"></div>
+        <div class="habit-sublabel">Monthly - date night (your niece or brother watches the boys)</div>
+        <div class="habit-row" onclick="toggleHabit(this, 'husband')">
+          <div class="habit-check"></div>
+          <span class="habit-text">Plan it all yourself - pick the place, make the res, tell her when to be ready</span>
+          <span class="habit-tag">monthly</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- WEEKLY VIEW -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">
+        This week
+        <span style="font-weight:400; font-size:11px; text-transform:none; letter-spacing:0;" id="week-range"></span>
+      </div>
+      <div class="week-grid" id="week-grid"></div>
+    </div>
+
+    <!-- STREAKS -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">Streaks</div>
+      <div class="streak-row">
+        <div class="streak-left">
+          <div class="streak-dot" style="background: var(--faith)"></div>
+          Dinner prayer
+        </div>
+        <div>
+          <span class="streak-count" id="streak-faith">0</span>
+          <span class="streak-unit"> days</span>
+        </div>
+      </div>
+      <div class="streak-row">
+        <div class="streak-left">
+          <div class="streak-dot" style="background: var(--health)"></div>
+          Kitchen closed at 8pm
+        </div>
+        <div>
+          <span class="streak-count" id="streak-health">0</span>
+          <span class="streak-unit"> days</span>
+        </div>
+      </div>
+      <div class="streak-row">
+        <div class="streak-left">
+          <div class="streak-dot" style="background: var(--father)"></div>
+          Phone down with boys
+        </div>
+        <div>
+          <span class="streak-count" id="streak-father">0</span>
+          <span class="streak-unit"> days</span>
+        </div>
+      </div>
+      <div class="streak-row">
+        <div class="streak-left">
+          <div class="streak-dot" style="background: var(--husband)"></div>
+          15 min with wife
+        </div>
+        <div>
+          <span class="streak-count" id="streak-husband">0</span>
+          <span class="streak-unit"> days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERSE OF THE WEEK -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">Verse of the week</div>
+      <div class="verse-card">
+        <div class="verse-text" id="verse-text">Add your verse for this week</div>
+        <div class="verse-ref" id="verse-ref"></div>
+        <div class="verse-input-row">
+          <input type="text" id="verse-input" placeholder="e.g. Proverbs 22:6">
+          <button onclick="setVerse()">Set</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">Quick links</div>
+      <div class="links-grid">
+        <a class="link-btn" href="youversion://bible">
+          <span class="link-icon">📖</span> Bible app
+        </a>
+        <a class="link-btn" href="calshow://">
+          <span class="link-icon">📅</span> Calendar
+        </a>
+        <a class="link-btn" href="x-apple-health://">
+          <span class="link-icon">🏃</span> Health
+        </a>
+        <a class="link-btn" href="x-apple-reminderkit://">
+          <span class="link-icon">✅</span> Reminders
+        </a>
+        <a class="link-btn" href="https://claude.ai" target="_blank">
+          <span class="link-icon">🤖</span> Claude
+        </a>
+        <a class="link-btn" href="podcasts://">
+          <span class="link-icon">🎙️</span> Podcasts
+        </a>
+        <a class="link-btn" href="oura://">
+          <span class="link-icon">💍</span> Oura
+        </a>
+        <a class="link-btn" href="x-apple-notes://">
+          <span class="link-icon">📝</span> Notes
+        </a>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">Today's notes</div>
+      <div class="notes-area">
+        <textarea id="daily-notes" placeholder="What's on your mind today..."></textarea>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // SUPABASE SETUP
+  const SUPABASE_URL = 'https://zrdtwiuekozfteaurrzp.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpyZHR3aXVla296ZnRlYXVycnpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NzUxMzEsImV4cCI6MjA5MjU1MTEzMX0.lbgI8djxhrjPTByxeUi3XdWHQKE2ielYesFQhnAf9I0';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // DATE SETUP
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('today-date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  document.getElementById('today-day').textContent = days[now.getDay()];
+
+  // INIT - create tables if they don't exist via RPC, else just load data
+  async function init() {
+    await Promise.all([
+      loadHabits(),
+      loadWeight(),
+      loadStreaks(),
+      loadVerse(),
+      loadNotes(),
+      buildWeek()
+    ]);
+  }
+
+  // WEEK GRID
+  async function buildWeek() {
+    const grid = document.getElementById('week-grid');
+    grid.innerHTML = '';
+    const dayLabels = ['S','M','T','W','T','F','S'];
+    const today = now.getDay();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - today);
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+    document.getElementById('week-range').textContent = `${months[startOfWeek.getMonth()].slice(0,3)} ${startOfWeek.getDate()} - ${endOfWeek.getDate()}`;
+
+    // Get this week's habit completions
+    const { data: weekHabits } = await db.from('lifehq_habits')
+      .select('date, section')
+      .gte('date', startOfWeek.toISOString().split('T')[0])
+      .lte('date', endOfWeek.toISOString().split('T')[0])
+      .eq('completed', true);
+
+    const colorMap = { faith: 'var(--faith)', health: 'var(--health)', father: 'var(--father)', husband: 'var(--husband)' };
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(startOfWeek);
+      d.setDate(startOfWeek.getDate() + i);
+      const dStr = d.toISOString().split('T')[0];
+      const col = document.createElement('div');
+      col.className = 'week-day';
+      const lbl = document.createElement('div');
+      lbl.className = 'week-day-label';
+      lbl.textContent = dayLabels[i];
+      const num = document.createElement('div');
+      num.className = 'week-day-num' + (i === today ? ' today' : '');
+      num.textContent = d.getDate();
+      const dots = document.createElement('div');
+      dots.className = 'week-dots';
+      if (weekHabits) {
+        const daySections = [...new Set(weekHabits.filter(h => h.date === dStr).map(h => h.section))];
+        daySections.forEach(s => {
+          const dot = document.createElement('div');
+          dot.className = 'week-dot';
+          dot.style.background = colorMap[s] || 'var(--text-muted)';
+          dots.appendChild(dot);
+        });
+      }
+      col.appendChild(lbl);
+      col.appendChild(num);
+      col.appendChild(dots);
+      grid.appendChild(col);
+    }
+  }
+
+  // SECTION TOGGLE
+  function toggleSection(id) {
+    document.getElementById('sec-' + id).classList.toggle('collapsed');
+  }
+
+  // LOAD TODAY'S HABITS
+  async function loadHabits() {
+    const { data } = await db.from('lifehq_habits').select('*').eq('date', todayStr);
+    if (!data || data.length === 0) return;
+    data.forEach(h => {
+      if (h.completed) {
+        const rows = document.querySelectorAll('.habit-row');
+        rows.forEach(row => {
+          if (row.querySelector('.habit-text')?.textContent.trim() === h.habit_text.trim()) {
+            row.querySelector('.habit-check')?.classList.add('done');
+            row.classList.add('done');
+          }
+        });
+      }
+    });
+    ['faith','health','father','husband'].forEach(updateProgress);
+  }
+
+  function updateProgress(section) {
+    const sec = document.getElementById('sec-' + section);
+    const done = sec.querySelectorAll('.habit-check.done').length;
+    const all = sec.querySelectorAll('.habit-check').length;
+    document.getElementById('prog-' + section).textContent = `${done} / ${all} today`;
+  }
+
+  async function toggleHabit(row, section) {
+    const check = row.querySelector('.habit-check');
+    if (!check) return;
+    const habitText = row.querySelector('.habit-text')?.textContent.trim();
+    const isNowDone = !check.classList.contains('done');
+    check.classList.toggle('done');
+    row.classList.toggle('done');
+    updateProgress(section);
+
+    // Upsert to Supabase
+    const { data: existing } = await db.from('lifehq_habits')
+      .select('id').eq('date', todayStr).eq('habit_text', habitText).single();
+    if (existing) {
+      await db.from('lifehq_habits').update({ completed: isNowDone }).eq('id', existing.id);
+    } else {
+      await db.from('lifehq_habits').insert({ date: todayStr, section, habit_text: habitText, completed: isNowDone });
+    }
+    await updateStreaks();
+    await buildWeek();
+  }
+
+  // STREAKS
+  async function loadStreaks() {
+    const { data } = await db.from('lifehq_streaks').select('*');
+    if (!data) return;
+    data.forEach(s => {
+      const el = document.getElementById('streak-' + s.section);
+      if (el) el.textContent = s.streak_count;
+    });
+  }
+
+  async function updateStreaks() {
+    for (const s of ['faith','health','father','husband']) {
+      const sec = document.getElementById('sec-' + s);
+      const done = sec.querySelectorAll('.habit-check.done').length;
+      const all = sec.querySelectorAll('.habit-check').length;
+      if (done === all && all > 0) {
+        const { data } = await db.from('lifehq_streaks').select('*').eq('section', s).single();
+        const newCount = (data?.streak_count || 0) + 1;
+        await db.from('lifehq_streaks').upsert({ section: s, streak_count: newCount, last_completed: todayStr, updated_at: new Date().toISOString() }, { onConflict: 'section' });
+        const el = document.getElementById('streak-' + s);
+        if (el) el.textContent = newCount;
+      }
+    }
+  }
+
+  // WEIGHT
+  async function loadWeight() {
+    const { data } = await db.from('lifehq_weight').select('*').order('date', { ascending: false }).limit(1);
+    if (!data || data.length === 0) return;
+    const val = data[0].weight_lbs;
+    const lost = Math.max(0, 225 - val);
+    const pct = Math.min(100, Math.round((lost / 25) * 100));
+    document.getElementById('current-weight-display').textContent = val.toFixed(1) + ' lbs';
+    document.getElementById('weight-bar').style.width = pct + '%';
+    document.getElementById('weight-lost').textContent = lost.toFixed(1) + ' lbs lost';
+  }
+
+  async function updateWeight() {
+    const input = document.getElementById('weight-input');
+    const val = parseFloat(input.value);
+    if (!val || val < 150 || val > 400) return;
+    const lost = Math.max(0, 225 - val);
+    const pct = Math.min(100, Math.round((lost / 25) * 100));
+    document.getElementById('current-weight-display').textContent = val.toFixed(1) + ' lbs';
+    document.getElementById('weight-bar').style.width = pct + '%';
+    document.getElementById('weight-lost').textContent = lost.toFixed(1) + ' lbs lost';
+    await db.from('lifehq_weight').insert({ date: todayStr, weight_lbs: val });
+    input.value = '';
+  }
+
+  // VERSE
+  async function loadVerse() {
+    const { data } = await db.from('lifehq_verse').select('*').order('created_at', { ascending: false }).limit(1);
+    if (!data || data.length === 0) return;
+    if (data[0].verse_ref) document.getElementById('verse-ref').textContent = data[0].verse_ref;
+    if (data[0].verse_text) document.getElementById('verse-text').textContent = data[0].verse_text;
+  }
+
+  async function setVerse() {
+    const input = document.getElementById('verse-input');
+    const val = input.value.trim();
+    if (!val) return;
+    document.getElementById('verse-ref').textContent = val;
+    await db.from('lifehq_verse').insert({ week_start: todayStr, verse_ref: val });
+    input.value = '';
+  }
+
+  // NOTES
+  async function loadNotes() {
+    const { data } = await db.from('lifehq_notes').select('*').eq('date', todayStr).single();
+    if (data?.notes) document.getElementById('daily-notes').value = data.notes;
+  }
+
+  let notesTimer;
+  document.getElementById('daily-notes').addEventListener('input', (e) => {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(async () => {
+      await db.from('lifehq_notes').upsert({ date: todayStr, notes: e.target.value, updated_at: new Date().toISOString() }, { onConflict: 'date' });
+    }, 800);
+  });
+
+  // START
+  init();
+</script>
+</body>
+</html>
