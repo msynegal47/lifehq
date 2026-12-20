@@ -3,8 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const CLIENT_ID = Deno.env.get("WHOOP_CLIENT_ID")!;
-const CLIENT_SECRET = Deno.env.get("WHOOP_CLIENT_SECRET")!;
+const CLIENT_ID = (Deno.env.get("WHOOP_CLIENT_ID") ?? "").trim();
+const CLIENT_SECRET = (Deno.env.get("WHOOP_CLIENT_SECRET") ?? "").trim();
 const APP_URL = Deno.env.get("APP_URL") ?? "https://msynegal47.github.io/lifehq/";
 const API = "https://api.prod.whoop.com/developer/v2";
 
