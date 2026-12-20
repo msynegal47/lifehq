@@ -296,16 +296,16 @@ input:focus,textarea:focus{border-color:var(--orange)}
     <header class="hd"><div class="t"><h1>More</h1></div><button class="icon" id="more-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 
     <div class="card sec">
-      <h2>Verse of the week</h2>
+      <h2>Today's reading</h2>
       <div id="v-text" class="lbl" style="margin:6px 0 10px;line-height:1.5"></div>
       <form id="f-verse">
         <label class="sr" for="v-ref-in">Reference</label>
-        <input id="v-ref-in" type="text" placeholder="Reference, e.g. Proverbs 22:6">
+        <input id="v-ref-in" type="text" placeholder="Reference from today's devotional">
         <div class="gap"></div>
         <label class="sr" for="v-text-in">Verse text</label>
-        <textarea id="v-text-in" placeholder="Paste the verse text"></textarea>
+        <textarea id="v-text-in" placeholder="Verse or note (optional)"></textarea>
         <div class="gap"></div>
-        <button class="btn acc" style="width:100%" type="submit">Set verse</button>
+        <button class="btn acc" style="width:100%" type="submit">Set today's reading</button>
       </form>
     </div>
 
@@ -339,6 +339,14 @@ input:focus,textarea:focus{border-color:var(--orange)}
     </div>
 
     <div class="card sec">
+      <h2>Reminders</h2>
+      <p class="lbl" id="rm-state" style="margin:4px 0 10px">A nudge at 7 am, noon and 7 pm to jump in and log.</p>
+      <button class="btn acc" id="rm-toggle" style="width:100%">Turn on reminders</button>
+      <div class="gap"></div>
+      <button class="btn" id="rm-test" style="width:100%" hidden>Send a test</button>
+    </div>
+
+    <div class="card sec">
       <h2>Look</h2>
       <div class="gap"></div>
       <button class="btn" id="theme" style="width:100%">Switch to light</button>
@@ -369,13 +377,14 @@ input:focus,textarea:focus{border-color:var(--orange)}
 const SB_URL = 'https://rcvnpohqujldgntocrxu.supabase.co';
 const SB_KEY = 'sb_publishable_yOwqyXQVut6EcVfHU65P9g_xFDYGIvP';   // publishable by design; RLS protects data
 const APP_URL = location.origin + location.pathname;
+const VAPID_PUBLIC = 'BInLKLptMnYa55H7pJPSUldXrhqbt6fiESuISTvj8rFeKmXIokVci85cNzYAw5ezQx3JSE9xdZnDZyp3OKEONF8';
 const CFG = { waterGoal:120, caffLimit:400, cutoffHour:12, halfLifeH:5,
   startWeight:222.0, goalWeight:210, mrrGoalK:10, fundGoalK:30 };
 const HABITS = [
   { id:'prayer',   t:'Dinner prayer',            s:'Prayer' },
   { id:'kitchen',  t:'Kitchen closed at 8pm',    s:'8pm' },
   { id:'phone',    t:'Phone down with the boys', s:'Phone' },
-  { id:'blessing', t:'Bedtime blessing',         s:'Bless' },
+  { id:'devotional', t:'Daily devotional',      s:'Bible' },
   { id:'meg',      t:'15 min with Meg',          s:'Meg' },
 ];
 const DEMO = !!window.__LIFEHQ_DEMO__;
@@ -387,6 +396,8 @@ const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return ymd(d); };
 const today = () => ymd(new Date());
+const dayOfYear = () => { const n=new Date(); return Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(n.getFullYear(),0,0))/864e5); };
+const yearDays = () => { const y=new Date().getFullYear(); return (y%4===0&&y%100!==0)||y%400===0 ? 366 : 365; };
 const sum = a => a.reduce((x,y)=>x+y,0);
 const mean = a => a.length ? sum(a)/a.length : null;
 const sd = a => { if (a.length<4) return null; const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)**2))); };
@@ -445,7 +456,7 @@ function demoApi(){
     if (Math.random()>.3) S.habits.push({day, habit:'kitchen', done:true});
   }
   S.rec.push({day:t0, recovery_score:58, hrv_ms:31, rhr:59}); S.slp.push({day:t0, performance_pct:81, total_sleep_min:402, raw:{start:new Date(addDays(t0,-1)+'T21:07:00-07:00').toISOString()}}); S.cyc.push({day:t0, strain:9.4});
-  S.verse = { ref:'Proverbs 22:6', body:'Train up a child in the way he should go; even when he is old he will not depart from it.' };
+  S.verse = { week_start:t0, ref:'Proverbs 22:6', body:'Train up a child in the way he should go; even when he is old he will not depart from it.' };
   S.fr = [{month:t0.slice(0,7)+'-01', mrr_k:3.2, fund_k:11}];
   return { async load(){}, async ins(t,row){ return {id:id++, ...row}; }, async del(){}, async ups(){}, async fn(){ return {ok:true}; } };
 }
@@ -490,8 +501,8 @@ const avgWeight = (from,to) => mean(S.weight.filter(r=>r.day>=from&&r.day<=to).m
 /* ============ RENDER: LOG ============ */
 function renderLog(){
   const t = today(), r = S.rec.find(x=>x.day===t) || null;
-  const verse = S.verse?.ref ? ' - ' + S.verse.ref : '';
-  $('#date-lbl').textContent = new Date().toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}) + verse;
+  const verse = S.verse?.ref && S.verse.week_start===today() ? ' - ' + S.verse.ref : ' - ' + new Date().toLocaleDateString([], {weekday:'long'});
+  $('#date-lbl').textContent = `Day ${dayOfYear()}/${yearDays()}` + verse;
   const score = r ? Math.round(r.recovery_score) : null;
   $('#rp').textContent = score==null ? '--' : score + '%';
   $('#rp-dot').style.background = score==null ? 'var(--dim)' : recColor(score);
@@ -685,7 +696,7 @@ function renderMore(){
   $('#fr-mrr-b').style.width = f?.mrr_k!=null ? Math.min(100,f.mrr_k/CFG.mrrGoalK*100)+'%' : '0';
   $('#fr-fund-t').textContent = f?.fund_k!=null ? `$${(+f.fund_k).toFixed(1)}K of $${CFG.fundGoalK}K+` : `-- of $${CFG.fundGoalK}K+`;
   $('#fr-fund-b').style.width = f?.fund_k!=null ? Math.min(100,f.fund_k/CFG.fundGoalK*100)+'%' : '0';
-  $('#v-text').textContent = S.verse ? `${S.verse.ref}${S.verse.body ? ' - ' + S.verse.body : ''}` : 'No verse set yet.';
+  $('#v-text').textContent = S.verse && S.verse.week_start===today() ? `Day ${dayOfYear()}: ${S.verse.ref}${S.verse.body ? ' - ' + S.verse.body : ''}` : `Day ${dayOfYear()} of ${yearDays()}. No reading entered for today.`;
   const has = S.rec.length>0;
   $('#wh-state').textContent = has ? `Connected. Last data: ${S.rec.map(r=>r.day).sort().pop()}. Syncs daily at 6:30 am.` : 'Not connected yet. Connect once and it syncs every morning.';
   $('#wh-connect').textContent = has ? 'Reconnect Whoop' : 'Connect Whoop';
@@ -738,6 +749,35 @@ async function connectWhoop(){
   catch(e){ toast('Could not start Whoop link'); console.error(e); }
 }
 
+/* ============ REMINDERS (web push) ============ */
+const b64 = k => { const p='='.repeat((4-k.length%4)%4), r=(k+p).replace(/-/g,'+').replace(/_/g,'/'), raw=atob(r); return Uint8Array.from([...raw].map(c=>c.charCodeAt(0))); };
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function pushState(){
+  const st=$('#rm-state'), tg=$('#rm-toggle'), ts=$('#rm-test');
+  if (DEMO || !pushOK()){ st.textContent = DEMO ? 'Reminders run on your phone.' : 'Open Life HQ from its Home Screen icon to turn on reminders.'; tg.disabled = !DEMO && true; ts.hidden=true; return; }
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  const on = !!sub && Notification.permission==='granted';
+  st.textContent = on ? 'On. You get a nudge at 7 am, noon and 7 pm.' : Notification.permission==='denied' ? 'Blocked. Turn on notifications for Life HQ in iPhone Settings.' : 'A nudge at 7 am, noon and 7 pm to jump in and log.';
+  tg.textContent = on ? 'Turn off reminders' : 'Turn on reminders'; ts.hidden = !on; tg.disabled = false;
+}
+async function toggleReminders(){
+  if (DEMO || !pushOK()) return;
+  try {
+    const reg = (await navigator.serviceWorker.getRegistration()) || await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    const cur = await reg.pushManager.getSubscription();
+    if (cur){ await db.from('push_subscription').delete().eq('endpoint', cur.endpoint); await cur.unsubscribe(); toast('Reminders off'); }
+    else {
+      const perm = await Notification.requestPermission(); if (perm!=='granted'){ toast('Notifications not allowed'); return pushState(); }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(VAPID_PUBLIC) });
+      const j = sub.toJSON();
+      await api.ups('push_subscription',{ endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth },'endpoint');
+      toast('Reminders on'); try { await api.fn('push-send','',{slot:'test'}); } catch(_){}
+    }
+  } catch(e){ toast('Could not set reminders'); console.error(e); }
+  pushState();
+}
+
 /* ============ WIRING ============ */
 function renderAll(){ renderLog(); renderFuel(); renderTrends(); renderMore(); }
 function go(tab){
@@ -755,7 +795,7 @@ function wire(){
   document.addEventListener('click',e=>{ const b=e.target.closest('.btn'); if(b){ b.classList.remove('ok'); void b.offsetWidth; b.classList.add('ok'); } });
   $$('.bar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
   $('#rec-pill').addEventListener('click',()=>go('trends'));
-  $('#more-btn').addEventListener('click',()=>{ renderMore(); sheet('#more',true); });
+  $('#more-btn').addEventListener('click',()=>{ renderMore(); pushState(); sheet('#more',true); });
   $('#more-close').addEventListener('click',()=>sheet('#more',false));
   $$('[data-water]').forEach(b=>b.addEventListener('click',()=>logWater(+b.dataset.water)));
   $$('[data-caf]').forEach(b=>b.addEventListener('click',()=>{ const [mg,src]=b.dataset.caf.split('|'); logCaf(+mg,src); sheet('#caf-pop',false); }));
@@ -772,9 +812,8 @@ function wire(){
     $('#n-in').value=''; $('#n-in').blur(); const row={day:today(),body}; S.notes.unshift({...row,created_at:new Date().toISOString()}); toast('Note saved');
     try { await api.ins('notes',row); } catch(err){ toast('Save failed'); console.error(err); } });
   $('#f-verse').addEventListener('submit',async e=>{ e.preventDefault(); const ref=$('#v-ref-in').value.trim(), body=$('#v-text-in').value.trim(); if(!ref) return;
-    S.verse={ref,body}; renderLog(); renderMore(); $('#v-ref-in').value=''; $('#v-text-in').value=''; toast('Verse set');
-    const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7));
-    try { await api.ins('verse',{week_start:ymd(d),ref,body:body||null}); } catch(err){ toast('Save failed'); console.error(err); } });
+    S.verse={ref,body,week_start:today()}; renderLog(); renderMore(); $('#v-ref-in').value=''; $('#v-text-in').value=''; toast('Reading set');
+    try { await api.ins('verse',{week_start:today(),ref,body:body||null}); } catch(err){ toast('Save failed'); console.error(err); } });
   $('#f-fr').addEventListener('submit',async e=>{ e.preventDefault(); const m=parseFloat($('#fr-mrr').value), f=parseFloat($('#fr-fund').value);
     if(isNaN(m)&&isNaN(f)) return; const month=today().slice(0,7)+'-01', cur=S.fr.find(x=>x.month===month)||{month};
     const row={month, mrr_k:isNaN(m)?cur.mrr_k??null:m, fund_k:isNaN(f)?cur.fund_k??null:f};
@@ -783,6 +822,8 @@ function wire(){
   $('#sync').addEventListener('click',()=>refreshWhoop(3));
   $('#wh-connect').addEventListener('click',connectWhoop);
   $('#wh-backfill').addEventListener('click',()=>refreshWhoop(30));
+  $('#rm-toggle').addEventListener('click',toggleReminders);
+  $('#rm-test').addEventListener('click',async()=>{ try { const j=await api.fn('push-send','',{slot:'test'}); toast(j.sent?'Test sent':'No device found'); } catch(e){ toast('Test failed'); } });
   $('#theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
   $('#signout').addEventListener('click',async()=>{ await db.auth.signOut(); location.reload(); });
   setInterval(()=>{ if(!document.hidden) renderFuel(); }, 60000);
@@ -796,6 +837,7 @@ async function start(){
   $('#app').hidden = false;
   if (DEMO){ api = demoApi(); $('#auth').classList.remove('on'); await api.load(); renderAll(); return; }
   api = realApi();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   const msg = t => $('#auth-msg').textContent = t;
   let email = '';
   $('#f-email').addEventListener('submit', async e=>{ e.preventDefault(); email=$('#email').value.trim(); msg('Sending...');
