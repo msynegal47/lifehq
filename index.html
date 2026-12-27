@@ -117,7 +117,19 @@ input:focus,textarea:focus{border-color:var(--orange)}
 .up{color:var(--olive)}.dn{color:var(--orange)}.fl{color:var(--dim)}
 .weight form{margin-left:auto;display:flex;gap:6px;width:176px}
 .weight input{min-height:46px;text-align:center}
-.hlabel{display:flex;justify-content:space-between;padding:2px 4px 6px}
+.hlabel{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 6px 0}
+.train{display:flex;gap:6px;min-width:0}
+.tp{min-height:44px;padding:0 13px;border-radius:99px;background:var(--surf);border:1px solid var(--line);font-weight:600;font-size:13.5px;white-space:nowrap}
+.tp b{font-family:var(--disp);font-size:16px;color:var(--orange);margin-left:5px}
+.tp.done{background:var(--olive);border-color:var(--olive);color:var(--on-acc)}.tp.done b{color:var(--on-acc)}
+#train-pop{max-height:85vh;max-height:85dvh;overflow-y:auto}
+.mv{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mv .ck{flex:1;min-width:0;display:flex;gap:12px;text-align:left;min-height:44px}
+.mv .ck i{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--dim);margin-top:1px}
+.mv .ck.done i{background:var(--olive);border-color:var(--olive)}.mv .ck.done strong{color:var(--mut)}
+.mv strong{display:block;font-size:15px;font-weight:600}.mv em{font-style:normal;color:var(--orange);font-weight:600;font-size:13px}
+.mv small{display:block;font-size:12.5px;line-height:1.4;color:var(--mut);margin-top:2px}
+.mv a{flex:none;align-self:flex-start;display:grid;place-items:center;min-height:44px;min-width:52px;color:var(--orange);font-size:13px;font-weight:600;text-decoration:none}
 .habits{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
 .hb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;border-radius:16px;background:var(--surf);
   border:1px solid var(--line);transition:transform .12s,background .2s,border-color .2s}
@@ -255,7 +267,7 @@ input:focus,textarea:focus{border-color:var(--orange)}
       </form>
     </div>
 
-    <div class="hlabel"><span class="lbl">Habits</span><span class="lbl" id="h-count"></span></div>
+    <div class="hlabel"><div class="train" id="train"></div><span class="lbl" id="h-count"></span></div>
     <div class="habits" id="habits"></div>
 
     <form class="note" id="f-note">
@@ -369,6 +381,8 @@ input:focus,textarea:focus{border-color:var(--orange)}
     <button class="btn acc" type="submit">Add</button>
   </form>
 </div>
+<!-- today's training checklist -->
+<div class="pop" id="train-pop" role="dialog" aria-label="Today's training"></div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -387,6 +401,22 @@ const HABITS = [
   { id:'devotional', t:'Daily devotional',      s:'Bible' },
   { id:'meg',      t:'15 min with Meg',          s:'Meg' },
 ];
+/* Training plan. play = moving version before pickleball, hold = every other morning */
+const MOBILITY = [
+  { n:'Kneeling hip flexor stretch', play:'Rock in and out, 8 each side', hold:'30 sec each side, twice', cue:'Squeeze glutes, tuck hips under, then lean forward.', easy:'standing, long split stance', v:'https://ca.physitrack.com/home-exercise-video/hip-flexor-kneeling-stretch' },
+  { n:'90/90 hips', play:'Turn knees side to side, 8 each way', hold:'30 sec each side, twice', cue:'Both knees bent at 90, sit tall.', easy:'on your back, ankle over the other thigh', v:'https://us.physitrack.com/home-exercise-video/hip-90-90-rotations' },
+  { n:'Floor get-ups', play:'5 slow', hold:'5 slow', cue:'Sit on the floor, stand up, go back down. Switch lead leg.', easy:'stand up from a chair', v:'https://ie.physitrack.com/home-exercise-video/getting-up-from-the-floor-without-aids' },
+  { n:'Cat-cow', play:'10 slow', hold:'10 slow', cue:'Hands and knees. Round your back, then let it sag.', easy:'hands on a counter', v:'https://us.physitrack.com/home-exercise-video/cat-and-camel-with-hands-flat' },
+  { n:'Open book', play:'5 each side', hold:'5 each side', cue:'On your side, knees bent. Breathe out as the top arm opens.', easy:'pillow between knees, open partway', v:'https://us.physitrack.com/home-exercise-video/thoracic-rotation-in-side-lying' },
+  { n:'Knee to wall', play:'10 each side', hold:'10 each side', cue:'Drive your knee to the wall, heel down.', easy:'foot closer to the wall', v:'https://au.physitrack.com/home-exercise-video/ankle-mobility---knee-to-wall' },
+  { n:'Wall slides', play:'10 slow', hold:'10 slow', cue:'Slide forearms up the wall, press gently.', easy:'slide partway up', v:'https://us.physitrack.com/home-exercise-video/forearm-wall-slides' },
+];
+const LIFTS = {
+  A:[ ['Goblet squat','2 x 8-10','sit to a chair and stand'], ['Push-up','2 x 8-12','hands on a bench or counter'], ['One-arm row','2 x 10 each side','band row'], ['Glute bridge','2 x 12','smaller lift'], ['Side-lying leg lift','2 x 12 each side','smaller lift'] ],
+  B:[ ['Romanian deadlift','2 x 8-10','band under your feet'], ['Overhead press','2 x 8-10','lighter, one arm at a time'], ['Step-up','2 x 8 each side','bottom stair or glute bridges'], ['Pulldown','2 x 8-12','band pulldown or row'], ['Heel raise','2 x 12','both feet, slow, hold a counter'] ],
+  C:[ ['Floor press','2 x 8-12','push-ups, hands on a counter'], ['Two-arm row','2 x 10','band row'], ['Band pull-apart','2 x 12','light dumbbell reverse fly'], ['Dead bug','2 x 8 each side','tap one heel at a time'], ['Side plank','2 x 20 sec each side','knees down'] ],
+};
+const PLAY_DAYS = [1,3,5], LIFT_DAYS = { 2:'A', 4:'B', 0:'C' };   // 0 = Sunday
 const DEMO = !!window.__LIFEHQ_DEMO__;
 
 /* ============ HELPERS ============ */
@@ -506,7 +536,7 @@ function renderLog(){
   const score = r ? Math.round(r.recovery_score) : null;
   $('#rp').textContent = score==null ? '--' : score + '%';
   $('#rp-dot').style.background = score==null ? 'var(--dim)' : recColor(score);
-  renderWeight(); renderHabits();
+  renderWeight(); renderHabits(); renderTrain();
 }
 function renderWeight(){
   const now = weightNow(); $('#w-now').textContent = now==null ? '--' : now.toFixed(1);
@@ -517,8 +547,8 @@ function renderWeight(){
 }
 function renderHabits(){
   const t = today(), done = new Set(S.habits.filter(r=>r.day===t && r.done).map(r=>r.habit));
-  const bed = bedInfo(t); if (bed?.ok) done.add('_bed');
-  $('#h-count').textContent = `${done.size} of 6`;
+  const bed = bedInfo(t);
+  $('#h-count').textContent = `Habits ${HABITS.filter(h=>done.has(h.id)).length + (bed?.ok?1:0)} of 6`;
   const box = $('#habits'); box.textContent = '';
   HABITS.forEach(h => {
     const b = document.createElement('button'), n = streakOf(h.id);
@@ -530,6 +560,51 @@ function renderHabits(){
   bb.className = 'hb auto' + (bed?.ok?' done':bed?' miss':''); bb.dataset.bed = '1'; bb.setAttribute('aria-label','In bed by 9 pm, checked from Whoop');
   bb.innerHTML = '<b>Bed</b><span></span>'; $('span',bb).textContent = bed ? bed.lbl : 'Whoop';
   box.appendChild(bb);
+}
+
+/* ============ TRAINING ============ */
+/* Ticks and finished lists stay on this phone (localStorage). Nothing here is written to the database. */
+let trainOpen = 'mobility';
+const isDone = (id, day=today()) => ticks().hist.includes(day+' '+id);
+function ticks(){ let v; try { v = JSON.parse(localStorage.getItem('lhq-train')); } catch(e){} v = v || ticks.mem || {};
+  const hist = Array.isArray(v.hist) ? v.hist : [];   // finished lists, 'YYYY-MM-DD id', last two weeks
+  return v.day===today() ? { ...v, hist } : { day:today(), mobility:[], lift:[], hist }; }
+function saveTicks(v){ ticks.mem = v; try { localStorage.setItem('lhq-train', JSON.stringify(v)); } catch(e){} }
+function training(){
+  const dow = new Date().getDay(), play = PLAY_DAYS.includes(dow), lift = LIFT_DAYS[dow] || ticks().moved;
+  const out = [{ id:'mobility', t:'Mobility', sub: play ? '4:15 AM, moving version before pickleball' : dow===0 ? '7:00 AM, right before the lift' : LIFT_DAYS[dow] ? '6:15 AM, right before the lift' : 'When you get up',
+    items: MOBILITY.map(m=>({ n:m.n, d:play?m.play:m.hold, c:m.cue+' Easier: '+m.easy+'.', v:m.v })) }];
+  if (lift) out.push({ id:'lift', t:'Lift '+lift, sub:(dow===0 ? '7:10 AM, easy on the legs. ' : LIFT_DAYS[dow] ? '6:25 AM. ' : '') + 'Rest about a minute between sets.', items: LIFTS[lift].map(([n,d,e])=>({ n, d, c:'Swap: '+e+'.' })) });
+  return out;
+}
+/* Friday or Saturday, if Thursday's lift never happened, it can move to today */
+function canMove(){ const dow = new Date().getDay(), back = {5:1,6:2}[dow]; if (!back || ticks().moved) return false;
+  for (let i=1;i<=back;i++) if (isDone('lift', addDays(today(),-i))) return false; return true; }
+const tickSet = x => new Set(isDone(x.id) ? x.items.map((_,i)=>i) : ticks()[x.id]);
+function renderTrain(){
+  const box = $('#train'); box.textContent = '';
+  training().forEach(x => { const n = tickSet(x).size, b = document.createElement('button');
+    b.className = 'tp' + (isDone(x.id)?' done':''); b.dataset.train = x.id; b.innerHTML = '<span></span><b></b>';
+    $('span',b).textContent = x.t; $('b',b).textContent = `${n}/${x.items.length}`; box.appendChild(b); });
+}
+function openTrain(id){
+  trainOpen = id; const x = training().find(q=>q.id===id) || training()[0], on = tickSet(x), p = $('#train-pop');
+  p.innerHTML = '<div class="wl"><h2 class="disp" style="font-size:24px"></h2><button class="lbl" data-close style="min-height:44px;padding:0 6px">Close</button></div><p class="lbl" style="margin-bottom:8px"></p>';
+  $('h2',p).textContent = x.t; $('p',p).textContent = x.sub;
+  x.items.forEach((m,i) => { const r = document.createElement('div'); r.className = 'mv';
+    r.innerHTML = '<button class="ck"><i></i><span><strong></strong><em></em><small></small></span></button>';
+    const c = $('.ck',r); c.classList.toggle('done',on.has(i)); c.dataset.i = i; c.setAttribute('aria-pressed',on.has(i));
+    $('strong',r).textContent = m.n; $('em',r).textContent = m.d; $('small',r).textContent = m.c;
+    if (m.v){ const a = document.createElement('a'); a.href = m.v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Demo'; r.appendChild(a); }
+    p.appendChild(r); });
+  const all = document.createElement('button'); all.className = 'btn acc'; all.dataset.all = '1'; all.style.cssText = 'width:100%;margin-top:10px';
+  all.textContent = isDone(x.id) ? 'Undo' : 'Mark all done'; p.appendChild(all);
+  if (id==='mobility' && canMove()){ const mv = document.createElement('button'); mv.className = 'btn'; mv.dataset.move = '1'; mv.style.cssText = 'width:100%;margin-top:8px'; mv.textContent = 'Do Lift B today'; p.appendChild(mv); }
+}
+function setTicks(x, on){
+  const v = ticks(), was = isDone(x.id), now = on.size===x.items.length, key = today()+' '+x.id;
+  v[x.id] = [...on]; v.hist = v.hist.filter(k=>k!==key && k.slice(0,10)>=addDays(today(),-14)); if (now) v.hist.push(key);
+  saveTicks(v); haptic(10); renderTrain(); openTrain(x.id); if (now && !was) toast(x.t+' done');
 }
 
 /* ============ LIQUID CUPS ============ */
@@ -785,7 +860,7 @@ function go(tab){
   $$('.bar button').forEach(b=>{ const on=b.dataset.tab===tab; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); });
   $('#h-title').textContent = tab==='log' ? 'Log' : 'Trends'; window.scrollTo(0,0);
 }
-const sheet = (id,on) => { $(id).classList.toggle('on',on); if(id==='#caf-pop') $('#scrim').classList.toggle('on',on); };
+const sheet = (id,on) => { $(id).classList.toggle('on',on); if(id!=='#more') $('#scrim').classList.toggle('on',on); };
 function setTheme(t){
   document.documentElement.dataset.theme = t; $('#theme').textContent = t==='dark' ? 'Switch to light' : 'Switch to dark';
   $('#theme-meta').setAttribute('content', t==='dark' ? '#0b0b0a' : '#f3f2ec');
@@ -800,7 +875,13 @@ function wire(){
   $$('[data-water]').forEach(b=>b.addEventListener('click',()=>logWater(+b.dataset.water)));
   $$('[data-caf]').forEach(b=>b.addEventListener('click',()=>{ const [mg,src]=b.dataset.caf.split('|'); logCaf(+mg,src); sheet('#caf-pop',false); }));
   $('#caf-more').addEventListener('click',()=>sheet('#caf-pop',true));
-  $('#scrim').addEventListener('click',()=>sheet('#caf-pop',false));
+  $('#scrim').addEventListener('click',()=>{ sheet('#caf-pop',false); sheet('#train-pop',false); });
+  $('#train').addEventListener('click',e=>{ const b=e.target.closest('.tp'); if(b){ openTrain(b.dataset.train); $('#train-pop').scrollTop=0; sheet('#train-pop',true); } });
+  $('#train-pop').addEventListener('click',e=>{ const x=training().find(q=>q.id===trainOpen) || training()[0], on=tickSet(x), c=e.target.closest('.ck');
+    if (e.target.closest('[data-close]')) return sheet('#train-pop',false);
+    if (c){ const i=+c.dataset.i; on.has(i)?on.delete(i):on.add(i); return setTicks(x,on); }
+    if (e.target.closest('[data-all]')) return setTicks(x, isDone(x.id) ? new Set() : new Set(x.items.keys()));
+    if (e.target.closest('[data-move]')){ saveTicks({...ticks(), moved:'B'}); renderTrain(); openTrain('lift'); } });
   $('#f-caf').addEventListener('submit',e=>{ e.preventDefault(); const v=parseFloat($('#caf-mg').value); if(v>0&&v<=1000){ logCaf(v,'Custom'); $('#caf-mg').value=''; sheet('#caf-pop',false); } });
   $('#undo-water').addEventListener('click',()=>undoLast(S.water,'water_log').then(()=>renderFuel()));
   $('#undo-caf').addEventListener('click',()=>undoLast(S.caf,'caffeine_log').then(()=>renderFuel()));
