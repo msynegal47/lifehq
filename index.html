@@ -411,10 +411,23 @@ const MOBILITY = [
   { n:'Knee to wall', play:'10 each side', hold:'10 each side', cue:'Drive your knee to the wall, heel down.', easy:'foot closer to the wall', v:'https://au.physitrack.com/home-exercise-video/ankle-mobility---knee-to-wall' },
   { n:'Wall slides', play:'10 slow', hold:'10 slow', cue:'Slide forearms up the wall, press gently.', easy:'slide partway up', v:'https://us.physitrack.com/home-exercise-video/forearm-wall-slides' },
 ];
+/* [move, reps, gear and setup, swap] */
 const LIFTS = {
-  A:[ ['Goblet squat','2 x 8-10','sit to a chair and stand'], ['Push-up','2 x 8-12','hands on a bench or counter'], ['One-arm row','2 x 10 each side','band row'], ['Glute bridge','2 x 12','smaller lift'], ['Side-lying leg lift','2 x 12 each side','smaller lift'] ],
-  B:[ ['Romanian deadlift','2 x 8-10','band under your feet'], ['Overhead press','2 x 8-10','lighter, one arm at a time'], ['Step-up','2 x 8 each side','bottom stair or glute bridges'], ['Pulldown','2 x 8-12','band pulldown or row'], ['Heel raise','2 x 12','both feet, slow, hold a counter'] ],
-  C:[ ['Floor press','2 x 8-12','push-ups, hands on a counter'], ['Two-arm row','2 x 10','band row'], ['Band pull-apart','2 x 12','light dumbbell reverse fly'], ['Dead bug','2 x 8 each side','tap one heel at a time'], ['Side plank','2 x 20 sec each side','knees down'] ],
+  A:[ ['Goblet squat','2 x 8-10','Kettlebell held at your chest','sit to the bench and stand'],
+      ['Push-up','2 x 8-12','Push-up handles','hands on the bench'],
+      ['One-arm cable row','2 x 10 each side','One handle, pulley at elbow height','20 lb dumbbell row on the bench'],
+      ['Glute bridge','2 x 12','20 lb dumbbell across your hips','no weight'],
+      ['Side-lying leg lift','2 x 12 each side','Loop band above your knees','no band'] ],
+  B:[ ['Romanian deadlift','2 x 8-10','Kettlebell in both hands. Smith bar once that is easy','20 lb dumbbells'],
+      ['Overhead press','2 x 8-10','15 lb dumbbells, sitting on the bench','10s, one arm at a time'],
+      ['Step-up','2 x 8 each side','Bottom stair or a low sturdy step','leg curl machine, light'],
+      ['Lat pulldown','2 x 8-12','Pulldown seat and long bar','cable row'],
+      ['Heel raise','2 x 12','Both feet, slow, hold the rack','smaller lift'] ],
+  C:[ ['Cable chest press','2 x 8-12','Both handles, pulleys at shoulder height, face away','20 lb dumbbell press on the bench'],
+      ['Two-arm cable row','2 x 10','Same setup, turn around','20 lb dumbbell row'],
+      ['Rope face pull','2 x 12','Rope, one pulley just above your head','light dumbbell reverse fly'],
+      ['Dead bug','2 x 8 each side','On the mat','tap one heel at a time'],
+      ['Side plank','2 x 20 sec each side','On the mat','knees down'] ],
 };
 const PLAY_DAYS = [1,3,5], LIFT_DAYS = { 2:'A', 4:'B', 0:'C' };   // 0 = Sunday
 const DEMO = !!window.__LIFEHQ_DEMO__;
@@ -574,7 +587,7 @@ function training(){
   const dow = new Date().getDay(), play = PLAY_DAYS.includes(dow), lift = LIFT_DAYS[dow] || ticks().moved;
   const out = [{ id:'mobility', t:'Mobility', sub: play ? '4:15 AM, moving version before pickleball' : dow===0 ? '7:00 AM, right before the lift' : LIFT_DAYS[dow] ? '6:15 AM, right before the lift' : 'When you get up',
     items: MOBILITY.map(m=>({ n:m.n, d:play?m.play:m.hold, c:m.cue+' Easier: '+m.easy+'.', v:m.v })) }];
-  if (lift) out.push({ id:'lift', t:'Lift '+lift, sub:(dow===0 ? '7:10 AM, easy on the legs. ' : LIFT_DAYS[dow] ? '6:25 AM. ' : '') + 'Rest about a minute between sets.', items: LIFTS[lift].map(([n,d,e])=>({ n, d, c:'Swap: '+e+'.' })) });
+  if (lift) out.push({ id:'lift', t:'Lift '+lift, sub:(dow===0 ? '7:10 AM, easy on the legs. ' : LIFT_DAYS[dow] ? '6:25 AM. ' : '') + 'Rest about a minute between sets.', items: LIFTS[lift].map(([n,d,g,e])=>({ n, d, c:g+'. Swap: '+e+'.' })) });
   return out;
 }
 /* Friday or Saturday, if Thursday's lift never happened, it can move to today */
